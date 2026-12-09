@@ -1,0 +1,122 @@
+/* #root {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+}
+
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: filter 300ms;
+}
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+}
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+@keyframes logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a:nth-of-type(2) .logo {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+
+.card {
+  padding: 2em;
+}
+
+.read-the-docs {
+  color: #888;
+} */
+@import "tailwindcss";
+@import "tailwindcss";
+@layer utilities {
+  .text-shadow-hero {
+    text-shadow: 0px 11px 10px rgba(0, 0, 0, 0.2);
+  }
+}
+@layer components {
+  .btn-primary {
+    @apply relative overflow-hidden;
+
+    @apply text-base tracking-wider;
+    @apply text-white border-none cursor-pointer;
+    @apply transition-all duration-400 ease-in-out;
+    @apply select-none;
+    background-color: #0e333d;
+
+    box-shadow: 0 4px 15px rgba(14, 51, 61, 0.3);
+  }
+
+  .btn-primary::before {
+    content: "";
+    @apply absolute top-0 w-full h-full;
+    @apply transition-all duration-600 ease-in-out;
+    left: -100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.2),
+      transparent
+    );
+  }
+
+  .btn-primary:hover::before {
+    left: 100%;
+  }
+
+  .btn-primary:hover {
+    @apply -translate-y-0.5;
+    box-shadow: 0 6px 20px rgba(14, 51, 61, 0.4);
+  }
+}
+:root {
+  --color1: #0e333d;
+  --color2: #f7f3eb;
+  --text1: #8c8c8c;
+  --text2: #0e333d;
+  --white: #ffffff;
+  --button1: #0e333d;
+  --button2: #deb995;
+}
+@theme {
+  --breakpoint-hero: 1310px;
+  --breakpoint-hero2: 1229px;
+}
+/* :root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+  
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+} */

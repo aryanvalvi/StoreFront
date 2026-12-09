@@ -1,0 +1,427 @@
+// Improved Prisma schema for Jewellery E-commerce
+// Improved Prisma schema for Jewellery E-commerce
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// -----------------------------
+// ENUMS
+// -----------------------------
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+}
+
+// -----------------------------
+// USER MODEL
+// -----------------------------
+model User {
+  id               String  @id @default(uuid())
+  name             String
+  email            String  @unique
+  passwordHash     String
+  address          String?
+  role             Role    @default(CUSTOMER)
+  refreshTokenHash String?
+  orders           Order[]
+  wishlist         String[] @default([])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+  // const userData = useAppSelector(
+  //   (state) => state.dashboardSliceReducer.userProfile.data
+  // );
+// -----------------------------
+// CATEGORY MODEL
+// -----------------------------
+model Category {
+  id   String @id @default(uuid())
+  name String
+
+  products      Product[]
+  subcategories Subcategory[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// -----------------------------
+// SUBCATEGORY MODEL
+// -----------------------------
+model Subcategory {
+  id   String @id @default(uuid())
+  name String
+
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId String
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// -----------------------------
+// PRODUCT MODEL (Base Product)
+// -----------------------------
+model Product {
+  id          String  @id @default(uuid())
+  productNo   String  @unique
+  name        String
+  description String?
+
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categoryId String?
+
+  subcategory   Subcategory? @relation(fields: [subcategoryId], references: [id], onDelete: SetNull)
+  subcategoryId String?
+
+  basePrice Float?
+  status    String @default("active")
+
+  variants ProductVariant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// -----------------------------
+// PRODUCT VARIANT MODEL
+// Each variant has its own SKU, stock, and images
+// -----------------------------
+model ProductVariant {
+  id    String @id @default(uuid())
+  skuNo String @unique
+
+  metalType       String
+  goldKt          String?
+  goldWeight      Float?
+  heightMm        Float?
+  widthMm         Float?
+  lengthMm        Float?
+  chainLengthInch Float?
+  ringSize        String?
+
+  diamondCt      Float?
+  diamondCount   Int?
+  diamondQuality String?
+  diamondColor   String?
+
+  minRingSizeMm        Float? // Minimum ring size in mm (e.g., 14.0 for size 3)
+  maxRingSizeMm        Float? // Maximum ring size in mm (e.g., 22.0 for size 13)
+  baseRingSizeMm       Float? // Base ring size in mm (e.g., 17.3 for size 7)
+  pricePerMmChange     Float? // Price change per mm difference (e.g., 500)
+
+  price    Float?
+  stockQty Int?
+
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId String
+
+  images     VariantImage[]
+  orderItems OrderItem[] // <-- ADD THIS LINE
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// -----------------------------
+// VARIANT IMAGE MODEL (File Storage)
+// -----------------------------
+model VariantImage {
+  id         String @id @default(uuid())
+  filePath   String
+  filename   String
+  imageOrder Int    @default(0)
+
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  variantId String
+
+  createdAt DateTime @default(now())
+}
+
+// -----------------------------
+// DIAMOND MODEL (No Variants)
+// -----------------------------
+model Diamond {
+  id          String  @id @default(uuid())
+  productNo   String  @unique
+  name        String
+  description String?
+
+  // Diamond-specific attributes (4 C's + Shape)
+  shape   String // Round, Princess, Cushion, etc.
+  cut     String // Excellent, Very Good, Good, Fair, Poor
+  color   String // D, E, F, G, H, I, J, K
+  clarity String // FL, IF, VVS1, VVS2, VS1, VS2, SI1, SI2
+  carat   Float // e.g., 1.50
+
+  basePrice Float
+  status    String @default("Active")
+
+  // Stock quantity (since no variants)
+  stockQty Int @default(1)
+
+  // Direct images (max 4)
+  images DiamondImage[]
+
+  // Order items
+  orderItems OrderItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Gemstone {
+  id          String  @id @default(uuid())
+  productNo   String  @unique
+  name        String
+  description String?
+
+  //gemstone-specific attributes
+  gemstone  String
+  shape     String
+  carat     Float
+  basePrice Float
+  status    String @default("Active")
+
+  // Direct images (max 4)
+  images GemstoneImage[]
+
+  // Stock quantity (since no variants)
+  stockQty   Int         @default(1)
+  orderItems OrderItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GemstoneImage {
+  id         String @id @default(uuid())
+  filePath   String
+  filename   String
+  imageOrder Int    @default(0) // 0-3 for the 4 images
+
+  gemstone   Gemstone @relation(fields: [gemstoneId], references: [id], onDelete: Cascade)
+  gemstoneId String
+  createdAt  DateTime @default(now())
+}
+
+// -----------------------------
+// DIAMOND IMAGE MODEL
+// -----------------------------
+model DiamondImage {
+  id         String @id @default(uuid())
+  filePath   String
+  filename   String
+  imageOrder Int    @default(0) // 0-3 for the 4 images
+
+  diamond   Diamond @relation(fields: [diamondId], references: [id], onDelete: Cascade)
+  diamondId String
+
+  createdAt DateTime @default(now())
+}
+
+// -----------------------------
+// ORDER MODELS
+// -----------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+model Order {
+  id String @id @default(uuid())
+
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String?
+
+  totalPrice Float
+  status     OrderStatus @default(PENDING)
+
+
+  shippingAddress String?
+  trackingNumber  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model OrderItem {
+  id String @id @default(uuid())
+
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String
+
+  
+  colorVariant   ProductVariant @relation(fields: [colorVariantId], references: [id])
+  colorVariantId String
+
+  // NEW: Reference to diamond
+  diamond   Diamond? @relation(fields: [diamondId], references: [id])
+  diamondId String?
+
+  quantity Int
+  price     Float // Final price (base price + ring size adjustment)
+  basePrice Float? // Original variant price before adjustments
+
+  customRingSizeMm       Float? // Customer's selected ring size in mm
+  customRingSizeUS       String? // Customer's selected ring size in US format
+  ringSizeAdjustment     Float? // Calculated price adjustment
+
+  createdAt  DateTime  @default(now())
+  gemstone   Gemstone? @relation(fields: [gemstoneId], references: [id])
+  gemstoneId String?
+
+  @@index([orderId])
+  @@index([colorVariantId])
+  @@index([diamondId])
+}
+
+// enum Role {
+//   CUSTOMER
+//   ADMIN
+// }
+
+// enum OrderStatus {
+//   PENDING
+//   PAID
+//   SHIPPED
+//   DELIVERED
+// }
+
+// enum Karat {
+//   K18
+//   K22
+//   K24
+// }
+
+// model User {
+//   id           String   @id @default(uuid())
+//   name         String
+//   email        String   @unique
+//   passwordHash String
+//   address      String?
+//   role         Role     @default(CUSTOMER)
+//   orders       Order[]
+//   refreshTokenHash String?
+//   createdAt    DateTime @default(now())
+//   updatedAt    DateTime @updatedAt
+// }
+
+// model Category {
+//   id       String    @id @default(uuid())
+//   name     String
+//   products Product[]
+// }
+
+// // model Product {
+// //   id          String      @id @default(uuid())
+// //   name        String
+// //   sku         String      @unique               
+// //   karat       Karat       @default(K22)                          
+// //   description String?
+// //   price       Float
+// //   mainImage   String
+// //   sideImages  String[]
+// //   stock       Int
+// //   category    Category?   @relation(fields: [categoryId], references: [id])
+// //   categoryId  String?
+// //   createdAt   DateTime    @default(now())
+// //   updatedAt   DateTime    @updatedAt
+// //   orderItems  OrderItem[]
+// // }
+
+// model Product {
+//   id              String       @id @default(uuid())
+//   name            String
+//   sku             String       @unique
+//   description     String?
+//   metalType       String?
+//   goldKt          String?
+//   materialColor   String?
+//   weight          Float?
+//   stock           Int          @default(0)
+//   status          String?
+//   price           Float
+//   basePrice       Float?
+//   showPriceCut    Boolean      @default(false)
+//   diamondCt       Float?
+//   objectDimension Json?
+
+//   // relations
+//   category        Category?    @relation(fields: [categoryId], references: [id])
+//   categoryId      String?
+
+//   subcategory     Subcategory? @relation(fields: [subcategoryId], references: [id])
+//   subcategoryId   String?
+
+//   colors          ProductColor[]  // 🔥 NEW: product → color → images structure
+
+//   createdAt       DateTime      @default(now())
+//   updatedAt       DateTime      @updatedAt
+
+//   orderItems      OrderItem[]
+// }
+// model ProductColor {
+//   id        String   @id @default(uuid())
+//   color     String
+//   product   Product  @relation(fields: [productId], references: [id])
+//   productId String
+//   images    ColorImage[]
+// }
+// model ColorImage {
+//   id              String        @id @default(uuid())
+//   base64        String
+//   productColor    ProductColor  @relation(fields: [productColorId], references: [id])
+//   productColorId  String
+// }
+
+// model Order {
+//   id         String      @id @default(uuid())
+//   user       User        @relation(fields: [userId], references: [id])
+//   userId     String
+//   totalPrice Float
+//   status     OrderStatus @default(PENDING)
+//   createdAt  DateTime    @default(now())
+//   updatedAt  DateTime    @updatedAt
+//   items      OrderItem[]
+// }
+
+// model OrderItem {
+//   id        String   @id @default(uuid())
+//   order     Order    @relation(fields: [orderId], references: [id])
+//   orderId   String
+//   product   Product  @relation(fields: [productId], references: [id])
+//   productId String
+//   quantity  Int
+//   price     Float
+// }
